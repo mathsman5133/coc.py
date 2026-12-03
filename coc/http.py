@@ -513,6 +513,9 @@ class HTTPClient:
         return self.request(Route("POST", self.base_url, "/players/{}/verifytoken".format(player_tag)),
                             json={"token": token}, **kwargs)
 
+    def get_battle_log(self, player_tag, **kwargs):
+        return self.request(Route("GET", self.base_url, "/players/{}/battlelog".format(player_tag)), **kwargs)
+
     # labels
 
     def get_clan_labels(self, **kwargs):

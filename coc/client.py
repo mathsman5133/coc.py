@@ -35,7 +35,7 @@ from .game_data import AccountData, ArmyRecipe, StaticData
 from .clans import Clan, RankedClan
 from .errors import Forbidden, GatewayError, NotFound, PrivateWarLog
 from .enums import WarRound
-from .miscmodels import BaseLeague, GoldPassSeason, Label, League, Location, LoadGameData, Translation
+from .miscmodels import BaseLeague, GoldPassSeason, Label, League, Location, LoadGameData, Translation, BattleLogEntry
 from .http import HTTPClient, BasicThrottler, BatchThrottler
 from .iterators import (
     PlayerIterator,
@@ -269,7 +269,7 @@ class Client:
                             "ClanMember": ClanMember, "ClanWarLogEntry": ClanWarLogEntry, "RaidLogEntry": RaidLogEntry,
                             "ClanWarLeagueGroup": ClanWarLeagueGroup, "Location": Location,
                             "League": League, "BaseLeague": BaseLeague, "GoldPassSeason": GoldPassSeason,
-                            "Label": Label}
+                            "Label": Label, "BattleLogEntry": BattleLogEntry}
 
         # cache
         self._players = {}
@@ -329,7 +329,7 @@ class Client:
                        "ClanMember": ClanMember, "ClanWarLogEntry": ClanWarLogEntry, "RaidLogEntry": RaidLogEntry,
                        "ClanWarLeagueGroup": ClanWarLeagueGroup, "Location": Location,
                        "League": League, "BaseLeague": BaseLeague, "GoldPassSeason": GoldPassSeason,
-                       "Label": Label}
+                       "Label": Label, "BattleLogEntry": BattleLogEntry}
         if name not in default_cls:
             raise ValueError(f"Setting a cls with the name {name} is not supported.")
         if not issubclass(cls, default_cls[name]):
@@ -2413,6 +2413,45 @@ class Client:
         data = await self.http.verify_player_token(player_tag, token, lookup_cache=False, update_cache=False,
                                                    ignore_cached_errors=kwargs.get('ignore_cached_errors', self.ignore_cached_errors))
         return data and data["status"] == "ok" or False
+
+    async def get_battle_log(self, player_tag: str, cls: Type[BattleLogEntry] = None, **kwargs) -> List[BattleLogEntry]:
+        """Get a player's battle log of recent battles.
+
+        Parameters
+        ----------
+        player_tag : str
+            The player tag to search for.
+        cls
+            Target class to use to model that data returned.
+
+        Raises
+        ------
+        TypeError
+            The ``cls`` parameter must be a subclass of :class:`BattleLogEntry`.
+
+        NotFound
+            No player was found with the supplied tag.
+
+        Maintenance
+            The API is currently in maintenance.
+
+        GatewayError
+            The API hit an unexpected gateway exception.
+
+        Returns
+        --------
+        List[:class:`BattleLogEntry`]
+            The player's recent battles, most recent first.
+        """
+        if cls is None:
+            cls = self.objects_cls['BattleLogEntry']
+        if not issubclass(cls, BattleLogEntry):
+            raise TypeError("cls must be a subclass of BattleLogEntry.")
+        if self.correct_tags:
+            player_tag = correct_tag(player_tag)
+        data = await self.http.get_battle_log(player_tag, **{**self._defaults, **kwargs})
+        return [cls(data=item) for item in data.get("items", [])]
+
 
     async def get_current_goldpass_season(self, cls: Type[GoldPassSeason] = None, **kwargs) -> GoldPassSeason:
         """Get the current gold pass season

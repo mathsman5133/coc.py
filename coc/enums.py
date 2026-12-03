@@ -202,4 +202,19 @@ class SkinTier(ExtendedEnum):
     legendary = "Legendary"
 
 
+class BattleType(ExtendedEnum):
+    """Enum to map the type of a battle in a player's battle log.
+
+    Members
+    -------
+    home_village
+        A regular home village multiplayer battle (``homeVillage``).
+    ranked
+        A ranked battle (``ranked``).
+    legend
+        A legend league battle (``legend``).
+    """
+    home_village = "homeVillage"
+    ranked = "ranked"
+    legend = "legend"
 

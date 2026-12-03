@@ -22,9 +22,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 """
 from datetime import datetime
-from typing import Any, Optional, Type, TypeVar
+from typing import Any, Optional, Type, TypeVar, List
 
-from .enums import ExtendedEnum, PlayerHouseElementType, VillageType
+from .enums import ExtendedEnum, PlayerHouseElementType, VillageType, BattleType
 from .utils import from_timestamp
 
 T = TypeVar("T")
@@ -865,4 +865,94 @@ class Translation:
             for attr in self.__slots__
         )
 
+
+class BattleLogResource:
+    """Represents a resource looted in a battle from a player's battle log.
+
+    Attributes
+    ----------
+    name: :class:`str`
+        The name of the resource, e.g. ``Gold``, ``Elixir``, ``Dark Elixir`` or ``Trophy``.
+    amount: :class:`int`
+        The amount of the resource.
+    """
+
+    __slots__ = ("name", "amount")
+
+    def __init__(self, data: dict):
+        self.name: str = data.get("name", "")
+        self.amount: int = data.get("amount", 0)
+
+    def __repr__(self):
+        return f"<BattleLogResource name={self.name!r} amount={self.amount!r}>"
+
+    def __eq__(self, other):
+        return isinstance(other, BattleLogResource) and all(
+            getattr(self, attr) == getattr(other, attr)
+            for attr in self.__slots__
+        )
+
+
+class BattleLogEntry:
+    """Represents a single battle in a player's battle log.
+
+    Attributes
+    ----------
+    battle_type: Optional[:class:`BattleType`]
+        The type of the battle: home village, ranked or legend. ``None`` if not provided.
+    attack: :class:`bool`
+        Whether the player attacked in this battle (``False`` means the player defended).
+    army_share_code: :class:`str`
+        A link to copy the army used in this battle.
+    opponent_player_tag: :class:`str`
+        The tag of the opponent player.
+    opponent_name: :class:`str`
+        The name of the opponent player.
+    opponent_town_hall_level: :class:`int`
+        The town hall level of the opponent.
+    stars: :class:`int`
+        The number of stars won in this battle (0-3).
+    destruction_percentage: :class:`int`
+        The destruction percentage achieved in this battle.
+    looted_resources: List[:class:`BattleLogResource`]
+        The resources looted in this battle.
+    extra_looted_resources: List[:class:`BattleLogResource`]
+        Extra resources looted
+    available_loot: List[:class:`BattleLogResource`]
+        The loot that was available but not taken.
+    battle_time: :class:`int`
+        The time the battle took place, as given by the API.
+    battle_timestamp: :class:`str`
+        The timestamp of the battle.
+    """
+
+    def __init__(self, data: dict):
+        self.battle_type = try_enum(BattleType, data.get("battleType"))
+        self.attack: bool = data.get("attack", False)
+        self.army_share_code: str = data.get("armyShareCode", "")
+        self.opponent_player_tag: str = data.get("opponentPlayerTag", "")
+        self.opponent_name: str = data.get("opponentName", "")
+        self.opponent_town_hall_level: int = data.get("opponentTownHallLevel", 0)
+        self.stars: int = data.get("stars", 0)
+        self.destruction_percentage: int = data.get("destructionPercentage", 0)
+        self.looted_resources: List[BattleLogResource] = [BattleLogResource(data=r) for r in data.get("lootedResources", [])]
+        self.extra_looted_resources: List[BattleLogResource] = [BattleLogResource(data=r) for r in data.get("extraLootedResources", [])]
+        self.available_loot: List[BattleLogResource] = [BattleLogResource(data=r) for r in data.get("availableLoot", [])]
+        self.battle_time: int = data.get("battleTime", 0)
+        self.battle_timestamp: str = data.get("battleTimestamp", "")
+
+    __slots__ = (
+        "battle_type", "attack", "army_share_code", "opponent_player_tag", "opponent_name",
+        "opponent_town_hall_level", "stars", "destruction_percentage",
+        "looted_resources", "extra_looted_resources", "available_loot", "battle_time", "battle_timestamp",
+    )
+
+    def __repr__(self):
+        return f"<BattleLogEntry battleType={self.battle_type!r}>"
+
+    def __eq__(self, other):
+        return isinstance(other, BattleLogEntry) and all(
+            getattr(self, attr) == getattr(other, attr)
+            for attr in self.__slots__
+        )
 

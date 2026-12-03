@@ -55,7 +55,8 @@ from .enums import (
     VillageType,
     SceneryType,
     EquipmentRarity,
-    SkinTier
+    SkinTier,
+    BattleType
 )
 from .errors import (
     ClashOfClansException,
@@ -96,7 +97,9 @@ from .miscmodels import (
     Timestamp,
     TimeDelta,
     TID,
-    Translation
+    Translation,
+    BattleLogResource,
+    BattleLogEntry,
 )
 from .players import Player, ClanMember, RankedPlayer
 from .player_clan import PlayerClan
