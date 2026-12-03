@@ -23,7 +23,7 @@ SOFTWARE.
 """
 from typing import Optional, List, TYPE_CHECKING
 
-from .miscmodels import BaseLeague, PlayerHouseElement, try_enum, Achievement, Label, League, LegendStatistics
+from .miscmodels import BaseLeague, PlayerHouseElement, try_enum, Achievement, Label, League, LegendStatistics, BattleLogEntry
 from .enums import (
     Role,
 )
@@ -775,3 +775,23 @@ class Player(ClanMember):
             return self._spells[name]
         except KeyError:
             return default_value
+
+    async def battle_log(self, **kwargs) -> List["BattleLogEntry"]:
+        """Get the player's battle log of recent battles.
+
+        This is a shortcut for :meth:`Client.get_battle_log` with this player's tag.
+
+        Example
+        ---------
+        .. code-block:: python3
+
+            player = await client.get_player('tag')
+            battles = await player.battle_log()
+
+        Returns
+        --------
+        List[:class:`BattleLogEntry`]
+            The player's recent battles, most recent first.
+        """
+        return await self._client.get_battle_log(self.tag, **kwargs)
+
